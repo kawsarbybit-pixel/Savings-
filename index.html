@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087a3d">
+<title>365 দিনের $1,000 Savings Challenge</title>
+<style>
+:root{--green:#087a3d;--dark:#07552e;--light:#eaf8ef;--gold:#ffd65a}
+*{box-sizing:border-box}body{margin:0;background:#f3f8f4;color:#183328;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(135deg,#07552e,#0b9a4d);color:white;padding:22px 16px 26px;border-radius:0 0 24px 24px}
+.wrap{max-width:760px;margin:auto}h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#e2ffeb}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+.stat{background:white;border-radius:15px;padding:14px;box-shadow:0 2px 10px #1231}
+.stat small{display:block;color:#60756a;font-size:12px}.stat strong{font-size:22px;color:var(--green)}
+.progress{height:10px;background:#dbe9df;border-radius:20px;overflow:hidden;margin-top:8px}.bar{height:100%;width:0;background:#18a65a;transition:width .2s}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+input{flex:1;min-width:150px;border:1px solid #cbdacf;border-radius:11px;padding:11px;font-size:15px;background:white}
+button{border:0;border-radius:11px;padding:11px 14px;background:var(--green);color:white;font-weight:650}
+button.secondary{background:#e1eee5;color:#155a34}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding-bottom:30px}
+.day{background:white;border:1px solid #dce9df;border-radius:13px;padding:10px 8px;text-align:left;min-height:72px;color:#193c2a;display:flex;align-items:center;gap:8px}
+.day .tick{width:23px;height:23px;border:2px solid #a8c4b1;border-radius:7px;display:grid;place-items:center;flex:none;font-size:15px}
+.day .meta{min-width:0}.day b{display:block;font-size:13px}.day small{display:block;color:#5d7466;font-size:12px;margin-top:3px}
+.day.done{background:#e6f7ec;border-color:#37a968}.day.done .tick{background:#0b9148;border-color:#0b9148;color:white}
+.day.done b{text-decoration:line-through;color:#47765a}
+footer{color:#718076;text-align:center;font-size:12px;padding:0 12px 28px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#087a3d">
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+}
+</script>
+\n</head>
+<body>
+<header><div class="wrap">
+<h1>🌱 365 দিনের Savings Challenge</h1>
+<p>প্রতিদিন টাকা জমা দিন, তারপর সেই দিনের ঘরে ট্যাপ করে ✓ দিন।</p>
+</div></header>
+<main class="wrap" style="padding:0 14px">
+<section class="stats">
+<div class="stat"><small>লক্ষ্য</small><strong>$1,000.00</strong></div>
+<div class="stat"><small>জমা হয়েছে</small><strong id="saved">$0.00</strong></div>
+<div class="stat"><small>সম্পন্ন দিন</small><strong id="count">0 / 365</strong></div>
+<div class="stat"><small>বাকি</small><strong id="remaining">$1,000.00</strong><div class="progress"><div class="bar" id="bar"></div></div></div>
+</section>
+<div class="controls">
+<input id="search" type="search" placeholder="দিন খুঁজুন (যেমন ২৫০)" aria-label="দিন খুঁজুন">
+<button class="secondary" id="showAll">সব দিন</button>
+<button class="secondary" id="showPending">বাকি দিন</button>
+<button class="secondary" id="reset">রিসেট</button>
+</div>
+<div class="grid" id="days"></div>
+</main>
+<footer>তোমার টিক দেওয়া দিনগুলো এই ডিভাইসের ব্রাউজারে সেভ থাকবে। ব্রাউজারের ডাটা মুছে ফেললে হিসাবও মুছে যেতে পারে।</footer>
+<script>
+const amounts = [1,2,3,4,5,6,7,12,13,14,16,18,19,20,22,24,25,26,28,30,31,32,34,36,37,38,40,42,43,44,46,48,49,50,52,54,55,56,58,60,61,62,64,66,67,68,70,72,73,74,76,78,79,80,82,84,85,86,88,90,91,92,94,96,97,98,100,102,103,104,106,108,109,110,112,114,115,116,118,120,121,122,124,126,127,128,130,132,133,134,136,138,139,140,142,144,145,146,148,150,151,152,154,156,157,158,160,162,163,164,166,168,169,170,172,174,175,176,178,180,181,182,184,186,187,188,190,192,193,194,196,198,199,200,202,204,205,206,208,210,211,212,214,216,217,218,220,222,223,224,226,228,229,230,232,234,235,236,238,240,241,242,244,246,247,248,250,252,253,254,256,258,259,260,262,264,265,266,268,270,271,272,274,276,277,278,280,282,283,284,286,288,289,290,292,294,295,296,298,300,301,302,304,306,307,308,310,312,313,314,316,318,319,320,322,324,325,326,328,330,331,332,334,336,337,338,340,342,343,344,346,348,349,350,352,354,355,356,358,360,361,362,364,366,367,368,370,372,373,374,376,378,379,380,382,384,385,386,388,390,391,392,394,396,397,398,400,402,403,404,406,408,409,410,412,414,415,416,418,420,421,422,424,426,427,428,430,432,433,434,436,438,439,440,442,444,445,446,448,450,451,452,454,456,457,458,460,462,463,464,466,468,469,470,472,474,475,476,478,480,481,482,484,486,487,488,490,492,493,494,496,498,499,500,502,504,505,506,508,510,511,512,514,516,517,518,520,522,523,524,526,528,529,530,532,534,535,536,538,540,541,542,544,546,547];
+const checked = new Set(JSON.parse(localStorage.getItem('savings365_checked') || '[]'));
+let filter = 'all';
+const money = cents => '$' + (cents/100).toFixed(2);
+function render(){
+ const q = document.getElementById('search').value.trim();
+ const host = document.getElementById('days'); host.innerHTML='';
+ amounts.forEach((cents,i)=>{
+  const day=i+1, done=checked.has(day);
+  if(q && !String(day).includes(q)) return;
+  if(filter==='pending' && done) return;
+  const btn=document.createElement('button');
+  btn.className='day'+(done?' done':'');
+  btn.setAttribute('aria-pressed',done?'true':'false');
+  btn.innerHTML=`<span class="tick">${done?'✓':''}</span><span class="meta"><b>দিন ${day}</b><small>${money(cents)}</small></span>`;
+  btn.addEventListener('click',()=>{if(checked.has(day))checked.delete(day);else checked.add(day);save();render();});
+  host.appendChild(btn);
+ });
+ const total=[...checked].reduce((s,d)=>s+amounts[d-1],0);
+ document.getElementById('saved').textContent=money(total);
+ document.getElementById('remaining').textContent=money(100000-total);
+ document.getElementById('count').textContent=checked.size+' / 365';
+ document.getElementById('bar').style.width=(total/100000*100)+'%';
+}
+function save(){localStorage.setItem('savings365_checked',JSON.stringify([...checked]));}
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('showAll').onclick=()=>{filter='all';render()};
+document.getElementById('showPending').onclick=()=>{filter='pending';render()};
+document.getElementById('reset').onclick=()=>{if(confirm('সব টিক মুছে নতুন করে শুরু করবেন?')){checked.clear();save();render();}};
+render();
+</script>
+</body></html>
